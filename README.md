@@ -46,19 +46,22 @@ Ask your assistant to act on the insights it surfaces, on connectors that have w
 Connectors with live write actions today:
 
 **Paid ads**
-- **Meta Ads**: create/update/pause/enable campaigns, ad sets and ads; duplicate ad sets; image and video ads; budgets; boost posts; page welcome messages.
-- **Google Ads**: campaigns, ad groups, responsive search ads and assets; budgets; bidding strategies and targets; geo and language targeting; ad schedule; keywords and negative keywords; Customer Match audiences.
+- **Meta Ads**: create/update/pause/enable/archive/delete campaigns, ad sets and ads; duplicate ad sets; image and video ads; budgets; boost posts; page welcome messages; targeting search; website and lookalike audiences.
+- **Google Ads**: campaigns, ad groups, responsive search ads and assets; budgets; bidding strategies and targets; geo and language targeting; ad schedule; keywords and negative keywords; Customer Match audiences; ad assets; offline conversions.
 - **LinkedIn Ads**: campaign groups, campaigns and creatives; budgets; schedule; targeting.
-- **TikTok Ads**, **Pinterest Ads**, **Snapchat Ads**: pause/enable campaigns, ad groups (ad squads on Snapchat) and ads; campaign and ad group budgets.
+- **TikTok Ads**, **Pinterest Ads**, **Snapchat Ads**, **Reddit Ads**: pause/enable campaigns, ad groups (ad squads on Snapchat) and ads; campaign and ad group budgets.
 - **Microsoft Ads (Bing)**, **OpenAI Ads**: pause/enable campaigns and ad groups; campaign budgets.
-- **Amazon Ads**: pause/enable campaigns; campaign budgets.
+- **Amazon Ads**: pause/enable campaigns; campaign budgets; keyword and target bids; keywords and negative keywords; keyword state; placement bid adjustments.
 - **Amazon DSP**: create/update campaigns.
 
 **Organic social**
-- **Instagram**: image, video, carousel and story posts; create, reply to, hide/unhide and delete comments.
-- **Facebook Pages**: posts and photo posts.
-- **LinkedIn Pages**: posts and image posts.
+- **Instagram**: image, video, carousel and story posts; create, reply to, hide/unhide and delete comments; delete posts.
+- **Facebook Pages**: text, photo and video posts and Reels; schedule, edit, cancel and delete posts; Messenger messages.
+- **LinkedIn Pages**: text, image, multi-image, document and video posts; upload images and documents.
 - **Threads**: text and image posts, replies.
+- **YouTube**: upload videos; update video details and playlists; reply to and moderate comments.
+- **TikTok Organic**: video posts; reply to, hide, unhide and delete comments.
+- **Pinterest Organic**: create boards and pins.
 
 **Local & SEO**
 - **Google Business Profile**: local posts, review replies, photos, hours, open status, address, categories, service items and area, attributes.
@@ -68,10 +71,14 @@ Connectors with live write actions today:
 - **WooCommerce**: products, order status and notes, coupons.
 - **TikTok Shop**: products, prices, activate/deactivate.
 - **Amazon Seller Central**: update listings.
+- **eBay**: update listing price/quantity and listings; pause/resume campaigns; campaign budgets and ad rates.
+- **Shopify**: update products; fulfill orders.
 
 **CRM, email & payments**
 - **Salesforce**: create/update/delete objects.
 - **GoHighLevel**: contacts and invoices.
+- **HubSpot**: contacts, companies, deals, tasks, notes, list membership and record associations.
+- **Pipedrive**: people, deals, stages, labels, activities and notes.
 - **Klaviyo**: create flows, set flow status.
 - **Stripe**: create customers and subscriptions.
 
@@ -183,6 +190,7 @@ Besides the main endpoint, the same server is available on narrower URLs. The to
 | `/social_ads/` | Meta Ads, LinkedIn Ads, TikTok Ads, Pinterest Ads, Snapchat Ads |
 | `/social_media/` | Instagram, Facebook Pages, TikTok Organic, YouTube, LinkedIn Pages, Google Business Profile, Threads |
 | `/crm/` | HubSpot, Salesforce, Pipedrive, GoHighLevel, Zoho CRM, ActiveCampaign |
+| `/pipeline/` | HubSpot, Salesforce, Pipedrive, GoHighLevel, Zoho CRM, ActiveCampaign, Meta Ads, Google Ads, LinkedIn Ads, Microsoft Ads (Bing), TikTok Ads, Google Analytics 4 |
 | `/ecommerce/` | Shopify, Amazon Seller Central, WooCommerce, BigCommerce, Klaviyo, Google Merchant Center |
 | `/finance/` | Stripe, QuickBooks, PayPal, Xero, Chargebee, Braintree |
 | `/web_analytics/` | Google Analytics 4, Search Console, Adobe Analytics, Amplitude, Mixpanel, Matomo |
