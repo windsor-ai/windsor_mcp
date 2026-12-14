@@ -1,7 +1,7 @@
 # Windsor MCP: Connect Claude, ChatGPT and Cursor to 350+ marketing data sources
 
 <!-- Canonical: https://mcp.windsor.ai/docs -->
-<!-- Last updated: November 2026 -->
+<!-- Last updated: December 2026 -->
 
 Windsor MCP (Model Context Protocol) is a hosted MCP server that lets your AI assistant query, explore and analyze live business data from 350+ sources (Meta Ads, Google Ads, TikTok Ads, GA4, HubSpot, Salesforce, Shopify, Stripe, BigQuery, Snowflake and many more) with no SQL, no API keys, and no custom integrations. On connectors that have write actions, agents can also act on that data. For example, they can create and manage campaigns, budgets and bidding on Meta Ads, Google Ads, TikTok Ads, LinkedIn Ads, Microsoft Ads (Bing), Pinterest, Snapchat and Amazon Ads; publish posts on Instagram, Facebook Pages, LinkedIn Pages and Threads; manage Google Business Profile listings and reviews; update products on Google Merchant Center, WooCommerce and TikTok Shop; and create or update Salesforce, GoHighLevel and Stripe records. The live list is at [`/actions`](https://mcp.windsor.ai/actions).
 
@@ -135,7 +135,9 @@ The server endpoint is `https://mcp.windsor.ai/` (Streamable HTTP; SSE is availa
 - **`get_connector_authorization_url`**: Get a browser link to connect or authorize a connector (works for both OAuth and manual credential flows). Use when the user asks for data from a connector that isn't yet connected.
 - **`get_options`**: For a connector and account set, list available fields, valid date-filter columns and connector-specific options (e.g. attribution windows for Meta Ads).
 - **`get_fields`**: Get descriptions, types and tables for specific fields. Fields with `NUMERIC` or `PERCENT` types are metrics (aggregated); others are dimensions (grouped by). Always call before `get_data` to validate field IDs.
-- **`get_data`**: Run a query against a connector. Supports date ranges (`date_from`/`date_to` or presets like `last_30d`, `last_3m`, `this_year`; the last 3 days when no date is given), account filtering, connector-specific options, nested filter conditions with operators `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `contains`, `ncontains`, `null`, `notnull`, `in`, and `force_refresh` to re-fetch the most recent days (plans with hourly refresh). A pull that takes longer than the wait window returns `status: "pending"`; repeating the same call picks up the same job and returns its data once it is ready. Clients that support the MCP Tasks extension get a task instead. Each user can run only a limited number of these long pulls at once; over the limit, the call returns `status: "pending"` with `job_status: "queued"`, and repeating it starts the pull once another one has finished.
+- **`get_data`**: Run a query against a connector. Supports date ranges (`date_from`/`date_to` or presets like `last_30d`, `last_3m`, `this_year`; the last 3 days when no date is given), account filtering, connector-specific options, nested filter conditions with operators `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `contains`, `ncontains`, `null`, `notnull`, `in`, and `force_refresh` to re-fetch the most recent days (plans with hourly refresh). A pull that takes longer than the wait window returns `status: "pending"`; repeating the same call picks up the same job and returns its data once it is ready. Clients that support the MCP Tasks extension get a task instead. Each user can run only a limited number of these long pulls at once; over the limit, the call returns `status: "pending"` with `job_status: "queued"`, and repeating it starts the pull once another one has finished. Results also give the age of any cached recent days (`cache_age`) and list the fields that must not be summed across rows (`non_additive_fields`).
+- **`show_data_report`**: Takes the same arguments as `get_data` and returns the same result. In chats that support it, the rows appear as a report card: a sortable table, totals, a chart over the date field, buttons for other periods, and the change against the previous period or the same period last year. Other chats get the rows as text.
+- **`show_connected_accounts`**: Show the user's connected sources and accounts, mark accounts that stopped working, and give each source a link to its connect page. Some chats show it as a card with Connect and Reconnect buttons.
 
 A handful of warehouse connectors (`mysql`, `postgresql`, `redshift`, `mongodb`, `snowflake`, `big_query`) require an explicit `date_filters` argument (an object mapping table to date column, e.g. `{"orders": "created_at"}`) when filtering by date.
 
@@ -148,13 +150,16 @@ A handful of warehouse connectors (`mysql`, `postgresql`, `redshift`, `mongodb`,
 
 - **`list_actions`**: Discover write actions available for a connector. Each action includes a JSON schema describing the params it accepts. Read-only connectors return an empty list. Always call this first to validate the action ID and inspect its params schema before calling `execute_action`.
 - **`execute_action`**: Run a write action (e.g. pause/enable a campaign, change a budget) against a connected account. Takes the connector ID, action ID, account ID, and a `params` object shaped to the action's JSON schema. For actions that start or increase ad spend, the first call returns a preview with a `confirmation_token`; call again with the same arguments plus that token once the user approves (clients whose cached tool list lacks the argument can pass it inside `params`). Write actions modify external state, so clients should confirm intent with the user before invoking.
-- **`upload_files`**: For actions that take files (e.g. Meta Ads `create_ad_image`), open an upload widget in the chat so the user can pick local files. Files go straight from the browser to Windsor.ai without passing through the assistant; the result (e.g. one `image_hash` per image) can then be used in `execute_action`. Clients that can't render the widget get a `curl` command instead. The upload link is valid for ten minutes and one upload.
+- **`upload_files`**: For actions that take files (e.g. Meta Ads `create_ad_image`), open an upload widget in the chat so the user can pick local files. Files go straight from the browser to Windsor.ai without passing through the assistant; the result (e.g. one `image_hash` per image) can then be used in `execute_action`. Clients that can't render the widget get a `curl` command instead. The upload link is valid for ten minutes and one upload. In ChatGPT, files attached to the conversation can be passed directly (`files`), and the action runs in the same call.
+- **`get_action_history`**: List the newest 100 write actions the user's Windsor.ai team ran, newest first, optionally filtered by connector or account. Each entry gives the time, team member, connector, action, account, client, whether it succeeded, and the params sent, plus a link to the AI changes page in the Windsor.ai dashboard. This tool is read-only and covers only actions run through Windsor.ai.
 
 **Connect & account tools:** manage connections and your Windsor.ai account without leaving the chat.
 
 - **`get_connector_connect_info`**: Get a connector's auth type, connect URL, and (for manual/API-key connectors) the credential fields it needs, without connecting anything.
 - **`get_windsor_login_url`**: Get an auto-login link to the user's Windsor.ai dashboard.
 - **`get_subscription_url`**: Get a Markdown link to the Windsor.ai pricing or plan-upgrade page. Returns a link only; it never initiates a purchase or changes the plan.
+- **`get_account_management_url`**: Get a Markdown link to manage the subscription (cancel or change the payment card) or to delete the account. The user completes the change in the browser; the tool starts no payment and deletes nothing.
+- **`deselect_accounts`**: Deselect connected accounts so they stop counting against the plan, for example when reads are paused because more accounts are connected than the plan includes. Windsor.ai reads no data from a deselected account until it is selected again.
 - **`contact_windsor`**: Send a support, feedback, or feature request message to Windsor.ai and get a reference ID back.
 
 **Scheduled export tools:** set up recurring exports of connector data to a destination, from chat.
@@ -168,13 +173,22 @@ For full parameter signatures, see [`/llms-full.txt`](https://mcp.windsor.ai/llm
 
 ### Example prompts
 
-The root server also ships MCP prompts that clients can show as one-click starters: **list connected sources**, **add a data source**, and **list running campaigns** across ad platforms.
+The root server also ships MCP prompts that clients can show as one-click starters:
+- **List connected sources** and **Add a data source**.
+- **List running campaigns** across ad platforms.
+- **Weekly performance summary**: the last 7 days of every connected source compared with the week before.
+- **Cross-platform ads report** and **Wasted spend audit** (see below).
+- **Top social posts**: posts and Reels of the last 30 days ranked by reach.
+- **Reply to Google reviews**: draft replies to Google Business Profile reviews that have none. Nothing changes until you confirm.
+- **Website traffic report**: sessions, users and key events by channel for the last 30 days, compared with the 30 days before.
+- **Low CTR pages**: Search Console pages with many impressions and a low CTR, with suggested titles and meta descriptions.
 
-The `/paid_media/` endpoint (see [Scoped endpoints](#scoped-endpoints)) ships its own prompts instead:
+Each use-case endpoint (see [Scoped endpoints](#scoped-endpoints)) ships its own set of prompts instead. For example, `/paid_media/` includes:
 - **Cross-platform ads report**: spend, clicks, conversions, cost per conversion and ROAS per ad platform for the last 30 days, plus the 5 campaigns with the highest spend.
 - **Wasted spend audit**: campaigns, ad sets and Google Ads search terms that spent in the last 30 days with no conversions, with suggested pauses and negative keywords. Nothing changes until you confirm.
 - **Build a Google Ads Search campaign**: plans keywords, ad groups, responsive search ads and sitelinks, then creates the campaign paused after you confirm.
 - **Launch a Meta Ads campaign**: plans goal, budget, audience and landing page, then creates the campaign paused after you confirm.
+- **Daily ads check**, **Budget pacing**, **Top ad creatives**, **Add negative keywords** and **New ads for a Meta ad set**.
 
 ### Scoped endpoints
 
@@ -193,7 +207,7 @@ Besides the main endpoint, the same server is available on narrower URLs. The to
 | `/pipeline/` | HubSpot, Salesforce, Pipedrive, GoHighLevel, Zoho CRM, ActiveCampaign, Meta Ads, Google Ads, LinkedIn Ads, Microsoft Ads (Bing), TikTok Ads, Google Analytics 4 |
 | `/ecommerce/` | Shopify, Amazon Seller Central, WooCommerce, BigCommerce, Klaviyo, Google Merchant Center |
 | `/finance/` | Stripe, QuickBooks, PayPal, Xero, Chargebee, Braintree |
-| `/web_analytics/` | Google Analytics 4, Search Console, Adobe Analytics, Amplitude, Mixpanel, Matomo |
+| `/web_analytics/` | Google Analytics 4, Search Console, Google Business Profile, Bing Webmaster Tools, PageSpeed Insights, Microsoft Clarity, Matomo, Plausible, Piwik PRO, Yandex Metrica, Semrush, Ahrefs, SE Ranking, Serpstat, Adobe Analytics, Amplitude, Mixpanel |
 | `/seo/` | Search Console, Google Analytics 4, Bing Webmaster Tools, PageSpeed Insights, Google Business Profile, Ahrefs, Semrush, SE Ranking, Serpstat |
 
 ---
