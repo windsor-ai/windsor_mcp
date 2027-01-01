@@ -225,6 +225,7 @@ Besides the main endpoint, the same server is available on narrower URLs. The to
 | **Manus** | Add `https://mcp.windsor.ai/` as an MCP server; see the [integration guide](https://windsor.ai/documentation/windsor-mcp/how-to-integrate-data-into-manus-ai/) | OAuth 2.0 | ~1 minute |
 | **Windsurf, Cline, GitHub Copilot, n8n** | Standard MCP server config (`url: https://mcp.windsor.ai/`); see the [generic setup guide](https://windsor.ai/documentation/windsor-mcp/how-to-connect-windsor-mcp-to-any-ai-client/) | OAuth 2.0 | ~1 minute |
 | **Gemini CLI** | Edit `~/.gemini/settings.json` (config below); see the [setup guide](https://windsor.ai/documentation/windsor-mcp/how-to-integrate-data-into-gemini/) | OAuth 2.0 | ~2 minutes |
+| **Agent Foundation (a13n)** | [Built-in preset](https://a13n.dev/integrations/#windsor-ai) (config below) | OAuth 2.0 | ~1 minute |
 
 Any MCP-compatible client works. If your client only supports API keys, pass your Windsor.ai key as `Authorization: Bearer <key>`.
 
@@ -379,6 +380,23 @@ npm install -g @google/gemini-cli
 </pre>
 
 3. Run `gemini` and authorize via OAuth on first use.
+
+---
+
+## Option 7: Agent Foundation (a13n)
+
+Windsor.ai is listed as a built-in remote MCP preset in [Agent Foundation (a13n)](https://a13n.dev/integrations/#windsor-ai). Harness UI YAML configuration:
+
+```yaml
+schema_version: "2"
+kind: mcp_server
+id: mcp-windsor-ai
+name: Windsor.ai
+transport:
+  url: https://mcp.windsor.ai
+  oauth:
+    registration: dcr
+```
 
 ---
 
